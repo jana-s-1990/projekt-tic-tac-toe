@@ -1,14 +1,29 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Tic Tac Toe</title>
 
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
-    
+    <link
+      href="https://fonts.googleapis.com/css2?family=Open+Sans&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body onload="init()">
+    <h1>Tic Tac Toe</h1>
+
+    <div id="status"></div>
+    <div id="container"></div>
+    <button onclick="restartGame()">Neues Spiel</button>
+    <div id="endscreen" class="endscreen d-none">
+      <div class="endscreen-content">
+        <h2 id="endscreen-text"></h2>
+        <button onclick="restartGame()">Nochmal spielen</button>
+      </div>
+    </div>
+
     <script src="script.js"></script>
-</body>
+  </body>
 </html>

@@ -1,0 +1,251 @@
+body {
+    margin: 0;
+    background-color: #323232;
+    font-family: 'Open Sans', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    flex-direction: column;
+}
+
+h1 {
+    color: white;
+    margin-bottom: 32px;
+}
+
+#status {
+    color: white;
+    font-size: 24px;
+    margin-bottom: 24px;
+    min-height: 36px;
+}
+
+.board-wrapper {
+    position: relative;
+    width: fit-content;
+    height: fit-content;
+}
+
+table {
+    border-collapse: collapse;
+}
+
+td {
+    width: 100px;
+    height: 100px;
+    text-align: center;
+    vertical-align: middle;
+    border: none;
+    position: relative;
+}
+
+tr:not(:last-child) td {
+    border-bottom: 5px solid white;
+}
+
+td:not(:last-child) {
+    border-right: 5px solid white;
+}
+
+td.empty {
+    cursor: pointer;
+}
+
+.preview-symbol {
+    opacity: 0.35;
+}
+
+button {
+    margin-top: 32px;
+    padding: 12px 24px;
+    font-size: 18px;
+    font-family: 'Open Sans', sans-serif;
+    background-color: transparent;
+    color: white;
+    border: 2px solid white;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.winner-line {
+    position: absolute;
+    background-color: white;
+    height: 5px;
+    border-radius: 999px;
+    transform-origin: left center;
+}
+
+.row-0 {
+    width: 300px;
+    top: 50px;
+    left: 0;
+    animation: drawLineHorizontal 0.3s ease-in-out forwards;
+}
+
+.row-1 {
+    width: 300px;
+    top: 150px;
+    left: 0;
+    animation: drawLineHorizontal 0.3s ease-in-out forwards;
+}
+
+.row-2 {
+    width: 300px;
+    top: 250px;
+    left: 0;
+    animation: drawLineHorizontal 0.3s ease-in-out forwards;
+}
+
+.col-0 {
+    width: 300px;
+    top: 0;
+    left: 50px;
+    animation: drawLineVertical0 0.3s ease-in-out forwards;
+}
+
+.col-1 {
+    width: 300px;
+    top: 0;
+    left: 150px;
+    animation: drawLineVertical1 0.3s ease-in-out forwards;
+}
+
+.col-2 {
+    width: 300px;
+    top: 0;
+    left: 250px;
+    animation: drawLineVertical2 0.3s ease-in-out forwards;
+}
+
+.diag-0 {
+    width: 424px;
+    top: 0;
+    left: 0;
+    animation: drawLineDiag0 0.3s ease-in-out forwards;
+}
+
+.diag-1 {
+    width: 424px;
+    top: 300px;
+    left: 0;
+    animation: drawLineDiag1 0.3s ease-in-out forwards;
+}
+
+@keyframes drawLineHorizontal {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}
+
+@keyframes drawLineVertical0 {
+    from {
+        transform: rotate(90deg) scaleX(0);
+    }
+    to {
+        transform: rotate(90deg) scaleX(1);
+    }
+}
+
+@keyframes drawLineVertical1 {
+    from {
+        transform: rotate(90deg) scaleX(0);
+    }
+    to {
+        transform: rotate(90deg) scaleX(1);
+    }
+}
+
+@keyframes drawLineVertical2 {
+    from {
+        transform: rotate(90deg) scaleX(0);
+    }
+    to {
+        transform: rotate(90deg) scaleX(1);
+    }
+}
+
+@keyframes drawLineDiag0 {
+    from {
+        transform: rotate(45deg) scaleX(0);
+    }
+    to {
+        transform: rotate(45deg) scaleX(1);
+    }
+}
+
+@keyframes drawLineDiag1 {
+    from {
+        transform: rotate(-45deg) scaleX(0);
+    }
+    to {
+        transform: rotate(-45deg) scaleX(1);
+    }
+}
+
+.line-circle {
+    background-color: #00b0ef;
+}
+
+.line-cross {
+    background-color: #ffc000;
+}
+
+.winner-field {
+    background-color: rgba(255, 255, 255, 0.12);
+    animation: winnerPulse 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes winnerPulse {
+    from {
+        transform: scale(1);
+    }
+    to {
+        transform: scale(1.06);
+    }
+}
+
+.endscreen {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.55);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.endscreen-content {
+    background-color: #3b3b3b;
+    padding: 40px 48px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.35);
+    min-width: 280px;
+}
+
+.endscreen-content h2 {
+    color: white;
+    margin-top: 0;
+    margin-bottom: 24px;
+    font-size: 32px;
+}
+
+.d-none {
+    display: none;
+}
+
+h2.text-circle {
+    color: #00b0ef;
+}
+
+h2.text-cross {
+    color: #ffc000;
+}
