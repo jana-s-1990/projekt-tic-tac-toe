@@ -4,6 +4,10 @@ let fields = [
     null, "cross", "cross"
 ];
 
+let scoreCircle = 0;
+let scoreCross = 0;
+let scoreDraw = 0;
+
 let currentPlayer = "circle";
 let gameOver = false;
 
@@ -11,6 +15,20 @@ function init() {
     render();
     fillBoard();
     updateStatus();
+    updateScoreboard();
+}
+
+function updateScoreboard() {
+    document.getElementById("scoreCircle").innerHTML = scoreCircle;
+    document.getElementById("scoreCross").innerHTML = scoreCross;
+    document.getElementById("scoreDraw").innerHTML = scoreDraw;
+}
+
+function resetScore() {
+    scoreCircle = 0;
+    scoreCross = 0;
+    scoreDraw = 0;
+    updateScoreboard();
 }
 
 function render() {
@@ -21,10 +39,12 @@ function render() {
 
     for (let i = 0; i < 3; i++) {
         html += "<tr>";
+
         for (let j = 0; j < 3; j++) {
             let index = i * 3 + j;
             html += `<td onclick="handleClick(this, ${index})"></td>`;
         }
+
         html += "</tr>";
     }
 
@@ -42,6 +62,9 @@ function fillBoard() {
 
     cells.forEach((cell, index) => {
         cell.innerHTML = "";
+        cell.classList.remove("empty", "winner-field");
+        cell.onmouseenter = null;
+        cell.onmouseleave = null;
 
         if (fields[index] === "circle") {
             cell.innerHTML = generateCircleSVG();
@@ -75,23 +98,43 @@ function handleClick(element, index) {
     const winner = checkWinner();
 
     if (winner) {
-        gameOver = true;
-        drawWinnerLine(winner);
-        highlightWinnerFields(winner.combo);
-        updateStatus(winner);
-        removeAllHoverEffects();
-        showEndscreen(winner);
-        return;
+    gameOver = true;
+    drawWinnerLine(winner);
+    highlightWinnerFields(winner.combo);
+    updateStatus(winner);
+    removeAllHoverEffects();
+    disableBoard();
+
+    if (winner.winner === "circle") {
+        scoreCircle++;
+    } else {
+        scoreCross++;
+    }
+
+    updateScoreboard();
+
+    setTimeout(() => {
+        showResultPanel(winner);
+    }, 700);
+
+    return;
     }
 
     if (isDraw()) {
         gameOver = true;
         updateStatus("draw");
         removeAllHoverEffects();
-        showEndscreen("draw");
+        disableBoard();
+
+        scoreDraw++;
+        updateScoreboard();
+
+        setTimeout(() => {
+            showResultPanel("draw");
+        }, 500);
+
         return;
     }
-
     updatePreviews();
     updateStatus();
 }
@@ -128,14 +171,6 @@ function checkWinner() {
     return null;
 }
 
-function highlightWinnerFields(combo) {
-    const cells = document.querySelectorAll("td");
-
-    combo.forEach(index => {
-        cells[index].classList.add("winner-field");
-    });
-}
-
 function isDraw() {
     return fields.every(field => field !== null);
 }
@@ -150,6 +185,14 @@ function drawWinnerLine(winnerData) {
     } else {
         line.classList.add("line-cross");
     }
+}
+
+function highlightWinnerFields(combo) {
+    const cells = document.querySelectorAll("td");
+
+    combo.forEach(index => {
+        cells[index].classList.add("winner-field");
+    });
 }
 
 function updateStatus(result = null) {
@@ -212,10 +255,40 @@ function updatePreviews() {
 function removeAllHoverEffects() {
     let cells = document.querySelectorAll("td");
 
-    cells.forEach((cell) => {
+    cells.forEach(cell => {
         cell.onmouseenter = null;
         cell.onmouseleave = null;
     });
+}
+
+function showResultPanel(result) {
+    const panel = document.getElementById("resultPanel");
+    const text = document.getElementById("resultText");
+
+    text.className = "result-text";
+
+    if (result === "draw") {
+        text.innerHTML = "Unentschieden";
+        text.classList.add("text-draw");
+    } else if (result.winner === "circle") {
+        text.innerHTML = "Kreis gewinnt";
+        text.classList.add("text-circle");
+    } else {
+        text.innerHTML = "Kreuz gewinnt";
+        text.classList.add("text-cross");
+    }
+
+    panel.classList.remove("d-none");
+
+    requestAnimationFrame(() => {
+        panel.classList.add("show");
+    });
+}
+
+function hideResultPanel() {
+    const panel = document.getElementById("resultPanel");
+    panel.classList.remove("show");
+    panel.classList.add("d-none");
 }
 
 function restartGame() {
@@ -228,33 +301,16 @@ function restartGame() {
     currentPlayer = "circle";
     gameOver = false;
 
-    hideEndscreen();
+    hideResultPanel();
+
     render();
     fillBoard();
     updateStatus();
 }
 
-function showEndscreen(result) {
-    const endscreen = document.getElementById("endscreen");
-    const endscreenText = document.getElementById("endscreen-text");
-
-    endscreenText.className = "";
-
-    if (result === "draw") {
-        endscreenText.innerHTML = "Unentschieden";
-    } else if (result.winner === "circle") {
-        endscreenText.innerHTML = "Kreis gewinnt";
-        endscreenText.classList.add("text-circle");
-    } else {
-        endscreenText.innerHTML = "Kreuz gewinnt";
-        endscreenText.classList.add("text-cross");
-    }
-
-    endscreen.classList.remove("d-none");
-}
-
-function hideEndscreen() {
-    document.getElementById("endscreen").classList.add("d-none");
+function disableBoard() {
+    const board = document.querySelector(".board-wrapper");
+    board.classList.add("board-disabled");
 }
 
 function generateCircleSVG() {
