@@ -11,6 +11,9 @@ let scoreDraw = 0;
 let currentPlayer = "circle";
 let gameOver = false;
 
+let confettiParticles = [];
+let confettiAnimationId = null;
+
 function init() {
     render();
     fillBoard();
@@ -18,10 +21,128 @@ function init() {
     updateScoreboard();
 }
 
+window.addEventListener("resize", () => {
+    const canvas = document.getElementById("confetti-canvas");
+    if (canvas) {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+});
+
+function startConfetti() {
+    const canvas = document.getElementById("confetti-canvas");
+    const ctx = canvas.getContext("2d");
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    confettiParticles = [];
+
+    const colors = ["#00b0ef", "#ffc000", "#ffffff"];
+
+    // Mittelpunkt des Spielfelds berechnen
+    const board = document.querySelector(".board-wrapper");
+    const rect = board.getBoundingClientRect();
+
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+
+    for (let i = 0; i < 180; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 4 + Math.random() * 6;
+
+        confettiParticles.push({
+            x: centerX,
+            y: centerY,
+            size: 6 + Math.random() * 6,
+            speedX: Math.cos(angle) * speed,
+            speedY: Math.sin(angle) * speed,
+            gravity: 0.15,
+            rotation: Math.random() * 360,
+            rotationSpeed: -10 + Math.random() * 20,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            opacity: 1
+        });
+    }
+
+    const startTime = Date.now();
+    const duration = 1800;
+
+    function animate() {
+        const elapsed = Date.now() - startTime;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        confettiParticles.forEach((p) => {
+            p.x += p.speedX;
+            p.y += p.speedY;
+
+            // Gravitation (leichtes Runterfallen nach Explosion)
+            p.speedY += p.gravity;
+
+            p.rotation += p.rotationSpeed;
+
+            drawConfettiParticle(ctx, p);
+        });
+
+        if (elapsed < duration) {
+            confettiAnimationId = requestAnimationFrame(animate);
+        } else {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            confettiParticles = [];
+            confettiAnimationId = null;
+        }
+    }
+
+    if (confettiAnimationId) {
+        cancelAnimationFrame(confettiAnimationId);
+    }
+
+    animate();
+}
+
+function drawConfettiParticle(ctx, particle) {
+    ctx.save();
+    ctx.translate(particle.x, particle.y);
+    ctx.rotate((particle.rotation * Math.PI) / 180);
+    ctx.globalAlpha = particle.opacity;
+    ctx.fillStyle = particle.color;
+    ctx.fillRect(-particle.size / 2, -particle.size / 2, particle.size, particle.size * 0.6);
+    ctx.restore();
+}
+
+function triggerBounce() {
+    const board = document.querySelector(".board-wrapper");
+
+    board.classList.add("bounce");
+
+    setTimeout(() => {
+        board.classList.remove("bounce");
+    }, 300);
+}
+
 function updateScoreboard() {
-    document.getElementById("scoreCircle").innerHTML = scoreCircle;
-    document.getElementById("scoreCross").innerHTML = scoreCross;
-    document.getElementById("scoreDraw").innerHTML = scoreDraw;
+    const circleEl = document.getElementById("scoreCircle");
+    const crossEl = document.getElementById("scoreCross");
+    const drawEl = document.getElementById("scoreDraw");
+
+    circleEl.innerHTML = scoreCircle;
+    crossEl.innerHTML = scoreCross;
+    drawEl.innerHTML = scoreDraw;
+
+    const circleBox = circleEl.parentElement;
+    const crossBox = crossEl.parentElement;
+
+    // vorherige Highlights entfernen
+    circleBox.classList.remove("score-leading");
+    crossBox.classList.remove("score-leading");
+
+    // neuen Leader setzen
+    if (scoreCircle > scoreCross) {
+        circleBox.classList.add("score-leading");
+    } else if (scoreCross > scoreCircle) {
+        crossBox.classList.add("score-leading");
+    }
 }
 
 function resetScore() {
@@ -104,7 +225,7 @@ function handleClick(element, index) {
     updateStatus(winner);
     removeAllHoverEffects();
     disableBoard();
-
+    triggerBounce();
     if (winner.winner === "circle") {
         scoreCircle++;
     } else {
@@ -112,6 +233,7 @@ function handleClick(element, index) {
     }
 
     updateScoreboard();
+    startConfetti();
 
     setTimeout(() => {
         showResultPanel(winner);
